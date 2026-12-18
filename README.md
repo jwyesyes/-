@@ -3,34 +3,58 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CLOVER CHAOS</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;padding:18px;color:#fff0c4;
- font-family:Arial,sans-serif;text-align:center;
- background:radial-gradient(circle at top,#542323,#160909 70%,#080303);
- overflow-x:hidden;
+ margin:0;min-height:100vh;color:#fff1ce;
+ font-family:Arial,"Malgun Gothic",sans-serif;
+ background:radial-gradient(ellipse at top,#54251b,#1b0908 70%);
+ padding:20px 12px 40px;
 }
-.game{max-width:850px;margin:auto}
-h1{color:#ffd76a;font-size:38px;text-shadow:0 0 18px #ffb52e}
-.subtitle{color:#d7b98b;margin-top:-18px;letter-spacing:2px}
+button{font-family:inherit;cursor:pointer}
+.game{max-width:760px;margin:auto}
+header{text-align:center;margin:8px 0 22px}
+h1{
+ color:#ffd36c;font-size:clamp(30px,7vw,48px);
+ letter-spacing:4px;margin:0;
+ text-shadow:0 0 18px #e8a83288;
+}
+.subtitle{color:#c99b60;letter-spacing:3px;font-size:12px;margin-top:7px}
 .panel{
- background:linear-gradient(145deg,#351414,#180909);
- border:2px solid #a87936;border-radius:18px;
- padding:18px;margin:16px auto;
- box-shadow:0 0 18px #0008;
+ background:linear-gradient(145deg,#492019,#2b100e);
+ border:1px solid #98602d;border-radius:18px;
+ padding:17px;margin-bottom:14px;
+ box-shadow:0 8px 24px #0006,inset 0 0 20px #a45a2515;
 }
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#241010;border:1px solid #78502c;padding:12px;border-radius:12px}
-.stat small{display:block;color:#c6a77b;margin-bottom:5px}
-.stat strong{font-size:23px;color:#ffdc7b}
-.progress{height:18px;background:#160909;border-radius:20px;overflow:hidden;margin-top:10px}
-.bar{height:100%;width:0;background:linear-gradient(90deg,#a76a19,#ffe27c);transition:width .3s}
+.stats{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:9px;
+}
+.stat{
+ background:#210e0c;border:1px solid #704222;
+ border-radius:12px;padding:12px 5px;text-align:center;
+}
+.stat .name{font-size:11px;color:#cda36e;margin-bottom:7px}
+.stat .value{font-size:clamp(17px,4vw,24px);font-weight:bold;color:#ffdc86}
+.score-panel{text-align:center}
+.score-label{color:#cda36e;font-size:13px}
+.score{font-size:clamp(34px,8vw,52px);font-weight:900;color:#ffdb7b;margin:5px 0}
+.progress-info{display:flex;justify-content:space-between;font-size:12px;color:#e4c18b;margin-bottom:8px}
+.progress{
+ height:13px;background:#180a08;border:1px solid #86552d;
+ border-radius:20px;overflow:hidden;
+}
+.progress-fill{
+ height:100%;width:0%;
+ background:linear-gradient(90deg,#b66a24,#ffdf78);
+ transition:width .3s;
+}
 .reels{
- display:flex;gap:9px;width:100%;margin:20px 0;
- padding:7px;background:#170909;border:2px solid #a87936;border-radius:16px;
+ display:flex;gap:9px;padding:9px;
+ background:#170909;border:2px solid #a87936;
+ border-radius:18px;
 }
 .reel{
  flex:1 1 0;min-width:0;height:175px;
@@ -40,441 +64,461 @@ h1{color:#ffd76a;font-size:38px;text-shadow:0 0 18px #ffb52e}
  overflow:hidden;padding:3px;
  box-shadow:inset 0 0 20px #7c431c,0 0 12px #d9a94b55;
 }
-.reel svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
-.reel .joker{font-size:clamp(55px,12vw,100px);line-height:1}
-button{
- border:0;border-radius:12px;padding:13px 22px;
- background:linear-gradient(135deg,#ffdc72,#b87920);
- color:#291305;font-weight:bold;font-size:16px;
- cursor:pointer;margin:5px;
+.symbol{
+ width:100%;height:100%;display:flex;
+ align-items:center;justify-content:center;overflow:hidden;
+ background:transparent;
 }
-button:hover{filter:brightness(1.15);transform:translateY(-2px)}
-button:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.spin{font-size:21px;padding:16px 45px}
-#message{min-height:30px;color:#ffdf83;font-weight:bold;font-size:19px}
-#spinGain{color:#8cff9a;font-size:17px;margin-top:8px}
-.items{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.item{background:#291313;border:1px solid #9b6c34;border-radius:10px;padding:10px;color:#ffe08a}
-#log{height:125px;overflow:auto;text-align:left;font-size:13px;color:#d6bd99;line-height:1.8}
-.overlay{
- position:fixed;inset:0;background:#000d;display:none;
- align-items:center;justify-content:center;padding:18px;z-index:20;
+.symbol svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
+.symbol .joker{font-size:clamp(55px,12vw,100px);line-height:1}
+.reel.spinning .symbol{animation:reelMove .12s linear infinite}
+@keyframes reelMove{
+ 0%{transform:translateY(-5px)}
+ 50%{transform:translateY(5px)}
+ 100%{transform:translateY(-5px)}
 }
+.controls{text-align:center;margin-top:16px}
+.spin-btn{
+ width:min(100%,300px);padding:16px 25px;
+ border:2px solid #ffe19a;border-radius:14px;
+ background:linear-gradient(180deg,#f5c45d,#a85a20);
+ color:#381708;font-weight:900;font-size:21px;
+ box-shadow:0 5px 0 #693315,0 0 20px #e9a63c33;
+}
+.spin-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #693315}
+.spin-btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:12px;color:#c69b68;margin-top:12px}
+.result{
+ text-align:center;min-height:35px;
+ font-weight:bold;font-size:18px;color:#ffdc86;
+ padding:10px 0 0;
+}
+.log-title{color:#f4cb79;font-weight:bold;margin-bottom:10px}
+.log{
+ height:125px;overflow-y:auto;
+ background:#1c0b09;border:1px solid #60351e;
+ border-radius:10px;padding:10px;font-size:12px;
+ color:#d9bd92;line-height:1.8;
+}
+.items{display:flex;flex-wrap:wrap;gap:8px}
+.item-chip{
+ padding:8px 10px;background:#25100d;
+ border:1px solid #95612f;border-radius:10px;
+ color:#ffdc86;font-size:12px;
+}
+.item-chip small{display:block;color:#c8a67c;margin-top:4px}
+.section-title{font-weight:bold;color:#f4cb79;margin-bottom:12px}
 .modal{
- max-width:560px;width:100%;background:linear-gradient(145deg,#481919,#180707);
- border:3px solid #d5a64a;border-radius:20px;padding:24px;
- box-shadow:0 0 35px #ffb52e55;
+ position:fixed;inset:0;background:#090302dd;
+ display:none;align-items:center;justify-content:center;
+ z-index:10;padding:18px;
 }
-.choice{
- display:block;width:100%;margin:12px 0;text-align:left;
- background:linear-gradient(135deg,#4b2414,#24100b);
- border:1px solid #b98a43;color:#ffe08a;padding:16px;
+.modal.show{display:flex}
+.modal-box{
+ width:min(100%,540px);background:linear-gradient(145deg,#51251a,#210d0b);
+ border:2px solid #d3a14c;border-radius:20px;
+ padding:22px;box-shadow:0 0 45px #000;
+ text-align:center;
 }
-.choice strong{color:#ffe08a!important;font-size:17px}
-.choice small{color:#f0d6b0!important}
-
-/* MEGA JACKPOT */
-#jackpotFX{
- position:fixed;inset:0;z-index:15;display:none;
- pointer-events:none;overflow:hidden;
- background:radial-gradient(circle,#ffe99b88,#ffb30022 50%,transparent 80%);
+.modal-box h2{color:#ffda79;margin:0 0 8px}
+.modal-box p{color:#d9b98b;font-size:13px}
+.item-options{display:grid;gap:10px;margin-top:18px}
+.item-option{
+ text-align:left;padding:14px;background:#29100d;
+ border:1px solid #a87539;border-radius:12px;color:#ffe5a8;
 }
-#jackpotFX.active{display:block;animation:flash 1s ease-in-out 3}
-.jack-title{
- position:absolute;top:35%;left:50%;width:100%;
- transform:translate(-50%,-50%) scale(.1);
- font-size:clamp(36px,9vw,90px);font-weight:1000;color:#fff5b0;
- -webkit-text-stroke:2px #b36b00;
- text-shadow:0 0 10px #fff,0 0 25px #ffb000,0 0 55px #ff6a00;
- animation:zoom 1s cubic-bezier(.15,.8,.25,1) forwards;
+.item-option:hover{background:#542719;border-color:#ffdc86}
+.item-option strong{display:block;font-size:16px;margin-bottom:6px}
+.item-option span{font-size:12px;color:#d6b68b}
+.close-btn{
+ margin-top:16px;padding:11px 22px;border-radius:10px;
+ background:#a65e2c;color:#fff0c5;border:1px solid #e5b86b;
+ font-weight:bold;
 }
-.jack-sub{
- position:absolute;top:52%;left:50%;width:100%;
- transform:translateX(-50%);font-size:clamp(20px,5vw,38px);
- color:#fff0a0;text-shadow:0 0 20px gold;
+#jackpotFx{
+ position:fixed;inset:0;pointer-events:none;z-index:20;
+ display:none;align-items:center;justify-content:center;
+ background:#ffcb3b22;
 }
-.jack-score{
- position:absolute;top:65%;left:50%;transform:translateX(-50%);
- font-size:clamp(24px,6vw,45px);font-weight:bold;color:#fff5a0;
- text-shadow:0 0 20px gold;
+#jackpotFx.show{display:flex;animation:flash .45s ease-in-out 4}
+#jackpotFx span{
+ font-size:clamp(35px,9vw,70px);font-weight:1000;
+ color:#fff2a4;text-align:center;
+ text-shadow:0 0 15px #ffb000,0 0 40px #ff7200;
 }
-@keyframes zoom{
- 0%{transform:translate(-50%,-50%) scale(.1) rotate(-8deg);opacity:0}
- 60%{transform:translate(-50%,-50%) scale(1.18) rotate(3deg);opacity:1}
- 100%{transform:translate(-50%,-50%) scale(1);opacity:1}
+@keyframes flash{50%{background:#ffcf4b66}}
+.shake{animation:shake .4s}
+@keyframes shake{
+ 0%,100%{transform:translateX(0)}
+ 20%{transform:translateX(-7px)}
+ 40%{transform:translateX(7px)}
+ 60%{transform:translateX(-5px)}
+ 80%{transform:translateX(5px)}
 }
-@keyframes flash{0%,100%{background-color:#ffb30000}20%{background-color:#fff2a855}50%{background-color:#ffae0033}}
-body.shaking{animation:shake .12s linear 12}
-@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(5px,-3px)}50%{transform:translate(-5px,3px)}75%{transform:translate(3px,4px)}}
-.coin{position:absolute;top:-50px;font-size:30px;animation:fall linear forwards;filter:drop-shadow(0 0 8px gold)}
-@keyframes fall{0%{transform:translateY(-10vh) rotate(0);opacity:0}10%{opacity:1}100%{transform:translateY(120vh) rotate(900deg);opacity:0}}
-.spark{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff5a0;box-shadow:0 0 15px 5px #ffb000;animation:sparkFly 1.5s ease-out forwards}
-@keyframes sparkFly{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
 @media(max-width:500px){
- body{padding:9px}h1{font-size:29px}
- .reels{gap:5px;padding:5px}
+ body{padding:12px 9px 30px}
+ .panel{padding:13px}
  .reel{height:125px;border-width:3px;padding:1px}
- .stats{gap:6px}.stat strong{font-size:19px}
+ .stats{gap:5px}
+ .stat{padding:10px 3px}
 }
 </style>
 </head>
 <body>
 <div class="game">
- <h1>🍀 CLOVER CHAOS 🍀</h1>
- <p class="subtitle">THE INFINITE SLOT CHALLENGE</p>
+<header>
+ <h1>CLOVER CHAOS</h1>
+ <div class="subtitle">LUCK · COMBO · INFINITY</div>
+</header>
 
- <div class="panel">
-  <div class="stats">
-   <div class="stat"><small>현재 층</small><strong id="floor">1층</strong></div>
-   <div class="stat"><small>누적 점수</small><strong id="score">0</strong></div>
-   <div class="stat"><small>조커 트리플 확률</small><strong id="joker">5%</strong></div>
-   <div class="stat"><small>잭팟 보너스</small><strong id="bonus">5%</strong></div>
-  </div>
-  <p>이번 스핀 점수 증가: <strong id="gain">+0</strong></p>
-  <p>층 클리어 목표: <strong id="target">500</strong></p>
-  <div class="progress"><div class="bar" id="bar"></div></div>
-  <p id="progressText">0 / 500</p>
- </div>
+<div class="panel stats">
+ <div class="stat"><div class="name">현재 층</div><div class="value" id="floor">1층</div></div>
+ <div class="stat"><div class="name">조커 트리플 확률</div><div class="value" id="joker">5%</div></div>
+ <div class="stat"><div class="name">잭팟 보너스</div><div class="value" id="jackBonus">5%</div></div>
+</div>
 
- <div class="panel">
-  <div class="reels">
-   <div class="reel" id="r0"></div>
-   <div class="reel" id="r1"></div>
-   <div class="reel" id="r2"></div>
-  </div>
-  <div id="message">스핀 버튼을 눌러 시작하세요!</div>
-  <div id="spinGain">이번 스핀 +0점</div>
-  <button class="spin" id="spinBtn" onclick="spin()">🎰 SPIN!</button>
+<div class="panel score-panel">
+ <div class="score-label">누적 점수</div>
+ <div class="score" id="score">0</div>
+ <div class="progress-info">
+  <span>층 진행도</span>
+  <span id="progressText">0 / 500</span>
  </div>
+ <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+</div>
 
- <div class="panel">
-  <h3>🎒 보유 아이템</h3>
-  <div class="items" id="inventory">아직 아이템이 없습니다.</div>
+<div class="panel">
+ <div class="reels" id="reels">
+  <div class="reel"><div class="symbol" id="r0"></div></div>
+  <div class="reel"><div class="symbol" id="r1"></div></div>
+  <div class="reel"><div class="symbol" id="r2"></div></div>
  </div>
- <div class="panel">
-  <h3>📜 게임 기록</h3>
-  <div id="log">게임을 시작했습니다.</div>
+ <div class="result" id="result">행운을 시험해 보세요!</div>
+ <div class="controls">
+  <button class="spin-btn" id="spinBtn" onclick="spin()">SPIN</button>
+  <div class="hint">일반 심볼 3개 일치 시 MEGA JACKPOT!</div>
  </div>
 </div>
 
-<div id="jackpotFX">
- <div class="jack-title">MEGA JACKPOT!</div>
- <div class="jack-sub">✨ INCREDIBLE WIN! ✨</div>
- <div class="jack-score" id="jackpotScore">+500 POINTS</div>
-</div>
-
-<div class="overlay" id="modal">
- <div class="modal">
-  <h2 id="modalTitle">층 클리어!</h2>
-  <p id="modalText">아이템 하나를 선택하세요.</p>
-  <div id="choices"></div>
-  <button id="continueBtn" style="display:none" onclick="continueGame()">계속하기</button>
+<div class="panel">
+ <div class="section-title">보유 아이템</div>
+ <div class="items" id="items">
+  <span style="color:#a98a67;font-size:13px">아직 아이템이 없습니다.</span>
  </div>
 </div>
+
+<div class="panel">
+ <div class="log-title">게임 기록</div>
+ <div class="log" id="log"></div>
+</div>
+</div>
+
+<div class="modal" id="itemModal">
+ <div class="modal-box">
+  <h2>층 클리어!</h2>
+  <p>보상 아이템 하나를 선택하세요.</p>
+  <div class="item-options" id="itemOptions"></div>
+ </div>
+</div>
+
+<div class="modal" id="jokerModal">
+ <div class="modal-box">
+  <h2>🃏 JOKER TRIPLE!</h2>
+  <p>조커 트리플이 발생했습니다. 모든 진행 상황과 아이템이 초기화됩니다.</p>
+  <button class="close-btn" onclick="closeJoker()">다시 시작</button>
+ </div>
+</div>
+
+<div id="jackpotFx"><span>✨ MEGA<br>JACKPOT! ✨</span></div>
 
 <script>
+const $=id=>document.getElementById(id);
 const symbols=["clover","gem","cherry","star","bell","seven"];
-const catalog=[
+
+const artwork={
+clover:`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M59 58 C15 50 23 12 43 18 C55 20 59 36 60 43 C62 27 79 11 92 23 C110 40 89 59 67 61 C92 63 99 84 82 94 C68 102 59 84 59 70 C54 93 34 104 23 88 C10 70 34 58 59 58Z" fill="#168d45" stroke="#075b2b" stroke-width="4"/>
+<path d="M60 66 Q59 93 43 108" stroke="#176d37" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M45 29 Q53 38 51 46 M83 30 Q75 42 70 46" stroke="#a4f58a" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg>`,
+gem:`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M25 15 L95 15 L113 48 L60 109 L7 48Z" fill="#24c9dc" stroke="#087b9b" stroke-width="5"/>
+<path d="M25 15 L60 48 L7 48Z" fill="#a4f9ff"/><path d="M95 15 L60 48 L113 48Z" fill="#1495cb"/>
+<path d="M25 15 L95 15 L60 48Z" fill="#67e9ed"/><path d="M7 48 L60 48 L60 109Z" fill="#1595c0"/>
+<path d="M113 48 L60 48 L60 109Z" fill="#65eff1"/>
+</svg>`,
+cherry:`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M59 49 Q56 13 83 13 Q98 14 101 25" stroke="#267b35" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M59 49 Q54 20 34 22 Q21 22 18 34" stroke="#267b35" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M57 45 Q38 57 35 75" stroke="#267b35" stroke-width="5" fill="none"/>
+<circle cx="32" cy="78" r="25" fill="#e92335" stroke="#a60b20" stroke-width="4"/>
+<circle cx="83" cy="78" r="25" fill="#e92335" stroke="#a60b20" stroke-width="4"/>
+<ellipse cx="23" cy="67" rx="7" ry="10" fill="#ff8991"/>
+<ellipse cx="74" cy="67" rx="7" ry="10" fill="#ff8991"/>
+</svg>`,
+star:`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M60 5 L74 43 L115 44 L83 70 L94 112 L60 87 L26 112 L37 70 L5 44 L46 43Z" fill="#ffdf47" stroke="#d18b18" stroke-width="5"/>
+<path d="M60 20 L69 49 L99 50 L75 68 L83 97 L60 80Z" fill="#fff5a1"/>
+</svg>`,
+bell:`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M60 13 C37 13 30 33 30 55 L25 83 L15 94 L105 94 L95 83 L90 55 C90 33 83 13 60 13Z" fill="#ffcb36" stroke="#a76a13" stroke-width="5"/>
+<path d="M43 27 Q34 42 38 59" stroke="#fff0a0" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M48 101 Q60 119 72 101" fill="#e99a20" stroke="#9e5b12" stroke-width="4"/>
+<circle cx="60" cy="14" r="8" fill="#fff0a0" stroke="#a76a13" stroke-width="3"/>
+</svg>`,
+seven:`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+<path d="M20 20 L100 20 L100 39 L62 105 L37 105 L75 41 L20 41Z" fill="#ed293d" stroke="#9d1023" stroke-width="5" stroke-linejoin="round"/>
+<path d="M29 27 L83 27" stroke="#ffb3ad" stroke-width="5" stroke-linecap="round"/>
+</svg>`
+};
+
+function render(s){
+ if(s==="joker")return `<div class="joker">🃏</div>`;
+ return artwork[s]||"";
+}
+
+function setReel(i,s){
+ $("r"+i).innerHTML=render(s);
+}
+
+let score=0,floor=1,joker=5,jackBonus=5;
+let spinning=false,combo=0,items=[];
+let pendingClear=false;
+
+const itemData=[
  {id:"jack",name:"💰 잭팟의 축복",desc:"잭팟 보너스 +3%p",weight:18},
  {id:"purse",name:"👝 황금 주머니",desc:"획득 점수 +30%",weight:18},
  {id:"crown",name:"👑 황금 왕관",desc:"매 스핀 기본 점수 +40",weight:18},
  {id:"charm",name:"🍀 행운의 부적",desc:"잭팟 보너스 +5%p",weight:10},
- {id:"engine",name:"⚙️ 콤보 엔진",desc:"콤보 발동 시 점수 추가 ×2",weight:18},
- {id:"shield",name:"🛡️ 저주의 방패",desc:"조커 확률 증가량 감소",weight:18},
+ {id:"engine",name:"⚙️ 콤보 엔진",desc:"콤보 점수 추가 ×2",weight:18},
+ {id:"shield",name:"🛡️ 저주의 방패",desc:"조커 확률 증가량이 +2%p로 변경",weight:18},
  {id:"seven",name:"7️⃣ 럭키 세븐",desc:"7 심볼 점수 ×2",weight:18},
  {id:"gem",name:"💎 보석 증폭기",desc:"보석 점수 ×3",weight:18},
  {id:"seal",name:"✨ 조커 봉인석",desc:"조커 확률을 0%로 초기화",weight:9}
 ];
 
-let floor=1,score=0,joker=5,jackBonus=5,combo=0;
-let inventory=[],busy=false,pendingClear=false;
-const $=id=>document.getElementById(id);
-const target=()=>500*Math.pow(10,floor-1);
-const has=id=>inventory.some(i=>i.id===id);
-const count=id=>inventory.filter(i=>i.id===id).length;
-function log(t){$("log").innerHTML="• "+t+"<br>"+$("log").innerHTML}
+function count(id){return items.filter(x=>x===id).length}
+function has(id){return count(id)>0}
+function target(){return 500*Math.pow(10,floor-1)}
+function fmt(n){return Math.floor(n).toLocaleString("ko-KR")}
 
-function svg(s){
- const start='<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">';
- const end='</svg>';
- const art={
- clover:`<defs><radialGradient id="g"><stop stop-color="#d5ff80"/><stop offset=".6" stop-color="#48d500"/><stop offset="1" stop-color="#087b16"/></radialGradient></defs>
- <g stroke="#e9c85d" stroke-width="4"><circle cx="43" cy="38" r="25" fill="url(#g)"/><circle cx="77" cy="38" r="25" fill="url(#g)"/><circle cx="43" cy="72" r="25" fill="url(#g)"/><circle cx="77" cy="72" r="25" fill="url(#g)"/></g><path d="M60 70Q62 94 91 108" fill="none" stroke="#176c19" stroke-width="9" stroke-linecap="round"/><path d="M30 28Q40 13 51 28" fill="none" stroke="#d9ff9a" stroke-width="5"/>`,
- gem:`<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#e8ffff"/><stop offset=".35" stop-color="#29d8ff"/><stop offset=".7" stop-color="#0757ed"/><stop offset="1" stop-color="#041a9b"/></linearGradient></defs><path d="M15 37L34 14H86L106 37 60 108Z" fill="url(#g)" stroke="#d8ffff" stroke-width="5"/><path d="M15 37H106L60 108Z" fill="#168cff" opacity=".4"/><path d="M34 14L60 108 15 37M86 14L60 108 106 37" fill="none" stroke="#b8f7ff" stroke-width="3"/>`,
- cherry:`<defs><radialGradient id="g"><stop stop-color="#ffaaaa"/><stop offset=".5" stop-color="#ff3030"/><stop offset="1" stop-color="#9c0018"/></radialGradient></defs><path d="M48 53Q42 17 70 12Q91 8 93 26M48 50Q40 23 31 22" fill="none" stroke="#287a20" stroke-width="7"/><ellipse cx="37" cy="72" rx="25" ry="31" fill="url(#g)" stroke="#8c0010" stroke-width="3"/><ellipse cx="81" cy="72" rx="25" ry="31" fill="url(#g)" stroke="#8c0010" stroke-width="3"/><ellipse cx="27" cy="57" rx="7" ry="12" fill="white" opacity=".7"/><ellipse cx="71" cy="57" rx="7" ry="12" fill="white" opacity=".7"/>`,
- star:`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#fff8a4"/><stop offset=".45" stop-color="#ffd32d"/><stop offset="1" stop-color="#d16a00"/></linearGradient></defs><path d="M60 5L75 43 115 45 84 71 94 112 60 88 26 112 36 71 5 45 45 43Z" fill="url(#g)" stroke="#a75c08" stroke-width="5"/><path d="M60 18L68 49 96 49 74 68 82 96 60 79 38 96 46 68 24 49 52 49Z" fill="#fff4a1" opacity=".3"/>`,
- bell:`<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#fff3a0"/><stop offset=".4" stop-color="#f6b82b"/><stop offset="1" stop-color="#a95a05"/></linearGradient></defs><path d="M60 12Q27 15 27 49V78L16 91H104L93 78V49Q93 15 60 12Z" fill="url(#g)" stroke="#9b5909" stroke-width="5"/><path d="M43 25Q28 38 34 62" fill="none" stroke="#fff7bd" stroke-width="7"/><path d="M45 95Q60 116 75 95" fill="#d58a0c" stroke="#8b4a00" stroke-width="4"/><circle cx="60" cy="12" r="8" fill="#ffe47a"/>`,
- seven:`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#ffb1a2"/><stop offset=".35" stop-color="#f52525"/><stop offset="1" stop-color="#9c0010"/></linearGradient></defs><path d="M18 15H108V36L63 108H31L75 43H18Z" fill="url(#g)" stroke="#ffd45b" stroke-width="7" stroke-linejoin="round"/><path d="M29 24H95" stroke="white" stroke-width="5" stroke-linecap="round" opacity=".7"/>`
- };
- return start+(art[s]||"")+end;
-}
-function render(s){
- return s==="joker"?'<span class="joker">🃏</span>':svg(s);
-}
-function setReel(i,s){$("r"+i).innerHTML=render(s)}
 function update(){
  $("floor").textContent=floor+"층";
- $("score").textContent=score.toLocaleString();
+ $("score").textContent=fmt(score);
  $("joker").textContent=joker+"%";
- $("bonus").textContent=jackBonus+"%";
- $("target").textContent=target().toLocaleString();
- $("gain").textContent="+"+($("spinGain").dataset.gain||0);
- $("bar").style.width=Math.min(100,score/target()*100)+"%";
- $("progressText").textContent=score.toLocaleString()+" / "+target().toLocaleString();
- $("inventory").innerHTML=inventory.length?inventory.map(i=>`<div class="item">${i.name}</div>`).join(""):"아직 아이템이 없습니다.";
-}
-function weightedPick(pool){
- let total=pool.reduce((s,x)=>s+x.weight,0),n=Math.random()*total;
- for(const x of pool){n-=x.weight;if(n<=0)return x}
- return pool[pool.length-1];
+ $("jackBonus").textContent=jackBonus+"%";
+ $("progressText").textContent=fmt(score)+" / "+fmt(target());
+ $("progressFill").style.width=Math.min(100,score/target()*100)+"%";
+
+ if(items.length===0){
+  $("items").innerHTML='<span style="color:#a98a67;font-size:13px">아직 아이템이 없습니다.</span>';
+ }else{
+  $("items").innerHTML=items.map(id=>{
+   let x=itemData.find(a=>a.id===id);
+   return `<div class="item-chip">${x.name}<small>${x.desc}</small></div>`;
+  }).join("");
+ }
 }
 
-/* 조커 트리플 확률은 별도로 판정 */
+function log(msg){
+ const box=$("log");
+ const line=document.createElement("div");
+ line.textContent="› "+msg;
+ box.prepend(line);
+}
+
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+
 function makeResult(){
  if(Math.random()*100<joker)return ["joker","joker","joker"];
- return Array.from({length:3},()=>Math.random()<.07?"joker":symbols[Math.floor(Math.random()*symbols.length)]);
+ return Array.from({length:3},()=>{
+  if(Math.random()<0.07)return "joker";
+  return symbols[Math.floor(Math.random()*symbols.length)];
+ });
 }
 
-function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function randomSymbol(){
+ return Math.random()<0.07
+  ?"joker"
+  :symbols[Math.floor(Math.random()*symbols.length)];
+}
 
-/* 원본 릴 애니메이션 유지 */
 async function spin(){
- if(busy||pendingClear)return;
-
- busy=true;
+ if(spinning)return;
+ spinning=true;
  $("spinBtn").disabled=true;
- $("message").textContent="릴이 돌아가는 중...";
- $("spinGain").textContent="이번 스핀 +0점";
- $("spinGain").dataset.gain=0;
+ $("result").textContent="릴이 돌아가는 중...";
 
  const result=makeResult();
 
  for(let i=0;i<3;i++){
-  for(let k=0;k<10;k++){
-   setReel(i,symbols[Math.floor(Math.random()*symbols.length)]);
+  const reel=$("r"+i).parentElement;
+  reel.classList.add("spinning");
+  for(let j=0;j<10;j++){
+   setReel(i,randomSymbol());
    await wait(55);
   }
   setReel(i,result[i]);
+  reel.classList.remove("spinning");
   await wait(180);
  }
 
  finish(result);
- busy=false;
-
- if(!pendingClear)$("spinBtn").disabled=false;
 }
 
-function scoreMultiplier(){return 1+count("purse")*.3}
+function getBaseScore(result){
+ let gain=100+count("crown")*40;
+ if(result.includes("seven"))gain*=has("seven")?2:1;
+ if(result.includes("gem"))gain*=has("gem")?3:1;
+ gain*=1+count("purse")*0.3;
+ return Math.floor(gain);
+}
 
-function finish(r){
- /* 조커 트리플 */
- if(r.every(x=>x==="joker")){
+function finish(result){
+ let counts={};
+ result.forEach(s=>counts[s]=(counts[s]||0)+1);
+
+ // 조커 트리플
+ if(result.every(s=>s==="joker")){
   score=0;
   floor=1;
   joker=5;
   jackBonus=5;
   combo=0;
-  inventory=[];
-  pendingClear=false;
-
+  items=[];
+  $("result").textContent="🃏 JOKER TRIPLE! 모든 진행 상황 초기화!";
+  log("조커 트리플! 점수, 층, 아이템이 초기화되었습니다.");
   update();
-  $("message").textContent="🃏 JOKER TRIPLE! 모든 진행 상황 초기화!";
-  $("spinGain").textContent="점수 · 층수 · 아이템 초기화!";
-  $("spinGain").dataset.gain=0;
-  log("조커 트리플! 모든 진행 상황 초기화!");
-
-  $("modalTitle").textContent="🃏 JOKER TRIPLE";
-  $("modalText").textContent="모든 진행 상황이 초기화되었습니다.";
-  $("choices").innerHTML="";
-  $("continueBtn").style.display="block";
-  $("continueBtn").textContent="다시 시작하기";
-  $("modal").style.display="flex";
+  spinning=false;
+  $("spinBtn").disabled=false;
+  $("jokerModal").classList.add("show");
   return;
  }
 
- const counts={};
- r.filter(x=>x!=="joker").forEach(x=>{
-  counts[x]=(counts[x]||0)+1;
- });
-
- const triple=r.every(x=>x!=="joker"&&x===r[0]);
- const pair=!triple&&Object.values(counts).some(n=>n===2);
-
- let gain=0;
-
- /* 메가 잭팟 */
+ // 일반 심볼 3개 일치: 메가 잭팟
+ const triple=Object.entries(counts).find(([s,n])=>s!=="joker"&&n===3);
  if(triple){
-  combo++;
-  gain=500;
-
-  if(r[0]==="gem"&&has("gem"))gain*=3;
-  if(r[0]==="seven"&&has("seven"))gain*=2;
+  let gain=500+count("crown")*40;
+  gain*=1+count("purse")*0.3;
+  if(triple[0]==="seven"&&has("seven"))gain*=2;
+  if(triple[0]==="gem"&&has("gem"))gain*=3;
   if(has("engine"))gain*=2;
-
-  gain=Math.floor((gain+count("crown")*40)*scoreMultiplier());
+  gain=Math.floor(gain);
   score+=gain;
   jackBonus=5;
-
-  $("message").textContent="🎉 MEGA JACKPOT! ×5 BONUS!";
-  $("spinGain").textContent="이번 스핀 +"+gain.toLocaleString()+"점";
-  $("spinGain").dataset.gain=gain;
-
-  log("MEGA JACKPOT! +"+gain.toLocaleString()+"점");
-
-  pendingClear=true;
+  combo=0;
+  $("result").textContent="✨ MEGA JACKPOT! +"+fmt(gain)+"점";
+  log("MEGA JACKPOT! "+fmt(gain)+"점 획득!");
+  showJackpot();
   update();
-  showJackpot(gain);
+  spinning=false;
+  $("spinBtn").disabled=false;
+  clearFloor(true);
   return;
  }
 
- /* 페어 콤보: 조커 확률 변경 없음 */
+ // 페어 콤보
+ const pair=Object.entries(counts).find(([s,n])=>s!=="joker"&&n===2);
  if(pair){
-  combo++;
-  gain=100;
-  jackBonus+=3;
-
+  let gain=getBaseScore(result)*2;
   if(has("engine"))gain*=2;
-
-  $("message").textContent="✨ PAIR COMBO! ×2";
- }
-
- /* 일반 스핀: 이 경우에만 조커 확률 증가 */
- else{
+  gain=Math.floor(gain);
+  score+=gain;
+  combo++;
+  jackBonus=Math.min(100,jackBonus+3);
+  $("result").textContent="🔥 PAIR COMBO! +"+fmt(gain)+"점";
+  log("페어 콤보! "+fmt(gain)+"점 획득. 잭팟 보너스 +3%p");
+ }else{
+  let gain=getBaseScore(result);
+  score+=gain;
   combo=0;
-  gain=20;
-  $("message").textContent="일반 스핀";
-
-  const increase=has("shield")?2:3;
-  joker=Math.min(95,joker+increase);
+  joker=Math.min(95,joker+(has("shield")?2:3));
+  $("result").textContent="+"+fmt(gain)+"점 획득!";
+  log("일반 스핀: "+fmt(gain)+"점 획득. 조커 확률 증가!");
  }
-
- /* 아이템 점수 효과 */
- if(r.includes("gem")&&has("gem"))gain*=3;
- if(r.includes("seven")&&has("seven"))gain*=2;
-
- gain=Math.floor((gain+count("crown")*40)*scoreMultiplier());
- score+=gain;
-
- $("spinGain").textContent="이번 스핀 +"+gain.toLocaleString()+"점";
- $("spinGain").dataset.gain=gain;
-
- log(r.map(x=>x==="joker"?"🃏":x).join(" ")+" → +"+gain.toLocaleString()+"점");
 
  update();
+ spinning=false;
+ $("spinBtn").disabled=false;
 
- if(score>=target()){
-  pendingClear=true;
-  showClear();
- }
+ if(score>=target())clearFloor(false);
 }
 
-function showJackpot(gain){
- const fx=$("jackpotFX");
-
- $("jackpotScore").textContent="+"+gain.toLocaleString()+" POINTS";
- fx.classList.add("active");
- document.body.classList.add("shaking");
-
- document.querySelectorAll(".reel").forEach(el=>el.classList.add("jackpot-reel"));
-
- for(let i=0;i<65;i++){
-  const coin=document.createElement("div");
-  coin.className="coin";
-  coin.textContent=["🪙","💰","✨","⭐"][Math.floor(Math.random()*4)];
-  coin.style.left=Math.random()*100+"%";
-  coin.style.animationDuration=(1.5+Math.random()*2)+"s";
-  coin.style.animationDelay=Math.random()*.9+"s";
-  fx.appendChild(coin);
- }
-
- for(let i=0;i<100;i++){
-  const s=document.createElement("div");
-  s.className="spark";
-  s.style.left=(10+Math.random()*80)+"%";
-  s.style.top=(15+Math.random()*70)+"%";
-  s.style.setProperty("--x",(Math.random()*300-150)+"px");
-  s.style.setProperty("--y",(Math.random()*300-150)+"px");
-  s.style.animationDelay=Math.random()*.8+"s";
-  fx.appendChild(s);
- }
-
+function showJackpot(){
+ const fx=$("jackpotFx");
+ fx.classList.add("show");
+ document.body.classList.add("shake");
  setTimeout(()=>{
-  document.body.classList.remove("shaking");
-
-  document.querySelectorAll(".reel").forEach(el=>el.classList.remove("jackpot-reel"));
-
-  fx.classList.remove("active");
-  fx.innerHTML='<div class="jack-title">MEGA JACKPOT!</div><div class="jack-sub">✨ INCREDIBLE WIN! ✨</div><div class="jack-score">+'+gain.toLocaleString()+' POINTS</div>';
-
-  $("modalTitle").textContent="🏆 MEGA JACKPOT!";
-  $("modalText").textContent="축하합니다! 이 층을 무조건 클리어했습니다.";
-  $("choices").innerHTML="";
-  $("continueBtn").style.display="block";
-  $("continueBtn").textContent="층 클리어 보상 받기";
-  $("modal").style.display="flex";
- },3500);
+  fx.classList.remove("show");
+  document.body.classList.remove("shake");
+ },1800);
 }
 
-function showClear(){
- const pool=[...catalog],choices=[];
+function clearFloor(isMega){
+ if(pendingClear)return;
+ pendingClear=true;
+ const cleared=floor;
+ floor++;
+ combo=0;
+ log(cleared+"층 클리어! "+floor+"층에 도전합니다.");
+ update();
+ showItemChoices();
+}
 
- while(choices.length<3&&pool.length){
-  const item=weightedPick(pool);
-  choices.push(item);
-  pool.splice(pool.indexOf(item),1);
+function weightedPick(pool){
+ const total=pool.reduce((sum,x)=>sum+x.weight,0);
+ let r=Math.random()*total;
+ for(const x of pool){
+  r-=x.weight;
+  if(r<0)return x;
  }
+ return pool[pool.length-1];
+}
 
- $("modalTitle").textContent="🏆 "+floor+"층 클리어!";
- $("modalText").textContent="보상 아이템 3개 중 하나를 선택하세요.";
- $("choices").innerHTML="";
-
+function showItemChoices(){
+ const pool=[...itemData];
+ const choices=[];
+ while(choices.length<3&&pool.length){
+  const chosen=weightedPick(pool);
+  choices.push(chosen);
+  pool.splice(pool.indexOf(chosen),1);
+ }
+ $("itemOptions").innerHTML="";
  choices.forEach(item=>{
-  const b=document.createElement("button");
-  b.className="choice";
-  b.innerHTML=`<strong>${item.name}</strong><br><small>${item.desc} · 가중치 ${item.weight}</small>`;
-  b.onclick=()=>chooseItem(item);
-  $("choices").appendChild(b);
+  const btn=document.createElement("button");
+  btn.className="item-option";
+  btn.innerHTML=`<strong>${item.name}</strong><span>${item.desc}</span>`;
+  btn.onclick=()=>chooseItem(item);
+  $("itemOptions").appendChild(btn);
  });
-
- $("continueBtn").style.display="none";
- $("modal").style.display="flex";
+ $("itemModal").classList.add("show");
 }
 
 function chooseItem(item){
- inventory.push(item);
-
- if(item.id==="jack")jackBonus+=3;
- if(item.id==="charm")jackBonus+=5;
+ items.push(item.id);
+ if(item.id==="jack")jackBonus=Math.min(100,jackBonus+3);
+ if(item.id==="charm")jackBonus=Math.min(100,jackBonus+5);
  if(item.id==="seal")joker=0;
-
  log("아이템 획득: "+item.name);
-
- floor++;
- combo=0;
+ $("itemModal").classList.remove("show");
  pendingClear=false;
-
- $("modal").style.display="none";
- $("message").textContent=floor+"층 도전 시작!";
- $("spinBtn").disabled=false;
-
  update();
+ $("result").textContent=item.name+" 획득!";
 }
 
-function continueGame(){
- if($("modalTitle").textContent.includes("JOKER")){
-  $("modal").style.display="none";
-  $("spinBtn").disabled=false;
-  $("message").textContent="1층부터 다시 시작합니다!";
-  update();
-  return;
- }
-
- $("modal").style.display="none";
- showClear();
+function closeJoker(){
+ $("jokerModal").classList.remove("show");
+ $("result").textContent="다시 시작합니다. 행운을 빌어요!";
 }
 
-symbols.forEach((s,i)=>setReel(i,s));
-update();
+function init(){
+ symbols.forEach((s,i)=>setReel(i,s));
+ update();
+ log("CLOVER CHAOS 시작!");
+ log("1층 목표 점수: 500점");
+}
+init();
 </script>
 </body>
 </html>
+
