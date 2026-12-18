@@ -28,10 +28,7 @@ h1{
  padding:17px;margin-bottom:14px;
  box-shadow:0 8px 24px #0006,inset 0 0 20px #a45a2515;
 }
-.stats{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:9px;
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .stat{
  background:#210e0c;border:1px solid #704222;
  border-radius:12px;padding:12px 5px;text-align:center;
@@ -39,17 +36,42 @@ h1{
 .stat .name{font-size:11px;color:#cda36e;margin-bottom:7px}
 .stat .value{font-size:clamp(17px,4vw,24px);font-weight:bold;color:#ffdc86}
 
-.score-panel{text-align:center;padding:12px 17px}
-.score-label{color:#cda36e;font-size:13px}
-.score{font-size:clamp(30px,7vw,42px);font-weight:900;color:#ffdb7b;margin:2px 0}
-.gain-label{font-size:12px;color:#cda36e;margin-top:2px}
+/* 점수판 */
+.score-panel{text-align:center;padding:15px 17px}
+.gain-area{
+ display:block;
+ width:100%;
+ padding:10px 8px;
+ margin:0 auto 8px;
+ background:#1c0b09;
+ border:1px solid #79502c;
+ border-radius:12px;
+}
+.gain-label{
+ display:block;
+ color:#f0c77e;
+ font-size:13px;
+ font-weight:bold;
+ margin-bottom:4px;
+}
 .gain{
- font-size:21px;font-weight:900;color:#8ff0a2;
- margin:3px 0 9px;
+ display:block;
+ min-height:29px;
+ font-size:25px;
+ font-weight:900;
+ color:#8ff0a2;
  text-shadow:0 0 10px #4bce7255;
 }
 .gain.zero{color:#e6b98c}
-.progress-info{display:flex;justify-content:space-between;font-size:12px;color:#e4c18b;margin-bottom:6px}
+.score-label{color:#cda36e;font-size:13px}
+.score{
+ font-size:clamp(30px,7vw,42px);
+ font-weight:900;color:#ffdb7b;margin:2px 0;
+}
+.progress-info{
+ display:flex;justify-content:space-between;
+ font-size:12px;color:#e4c18b;margin:6px 0;
+}
 .progress{
  height:11px;background:#180a08;border:1px solid #86552d;
  border-radius:20px;overflow:hidden;
@@ -79,8 +101,7 @@ h1{
 }
 .symbol svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
 .symbol .joker{font-size:clamp(55px,12vw,100px);line-height:1}
-.reel.spinning .symbol svg,
-.reel.spinning .symbol .joker{
+.reel.spinning .symbol svg,.reel.spinning .symbol .joker{
  animation:symbolRoll .12s linear infinite;
 }
 @keyframes symbolRoll{
@@ -158,10 +179,7 @@ h1{
  text-shadow:0 0 15px #ffb000,0 0 40px #ff7200;
  animation:jackpotText .45s ease-in-out infinite alternate;
 }
-@keyframes jackpotText{
- from{transform:scale(1)}
- to{transform:scale(1.12)}
-}
+@keyframes jackpotText{from{transform:scale(1)}to{transform:scale(1.12)}}
 @keyframes flash{50%{background:#ffcf4b66}}
 .shake{animation:shake .4s}
 @keyframes shake{
@@ -195,8 +213,10 @@ h1{
 </div>
 
 <div class="panel score-panel">
- <div class="gain-label">이번 스핀 획득 점수</div>
- <div class="gain" id="gain">+0점</div>
+ <div class="gain-area" id="gainArea">
+  <span class="gain-label">이번 스핀 획득 점수</span>
+  <span class="gain" id="gain">+0점</span>
+ </div>
  <div class="score-label">누적 점수</div>
  <div class="score" id="score">0</div>
  <div class="progress-info">
@@ -338,6 +358,7 @@ function update(){
 
 function setGain(amount){
  const el=$("gain");
+ if(!el)return;
  el.textContent=(amount>0?"+":"")+fmt(amount)+"점";
  el.classList.toggle("zero",amount===0);
 }
@@ -488,10 +509,7 @@ function weightedPick(pool){
 }
 
 function showItemChoices(){
- // 이미 보유한 아이템은 선택지에서 제외
  let pool=itemData.filter(item=>!has(item.id));
-
- // 모든 아이템을 보유했다면 전체 아이템에서 다시 추첨
  if(pool.length===0)pool=[...itemData];
 
  const choices=[];
