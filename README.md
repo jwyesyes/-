@@ -38,9 +38,17 @@ h1{
 }
 .stat .name{font-size:11px;color:#cda36e;margin-bottom:7px}
 .stat .value{font-size:clamp(17px,4vw,24px);font-weight:bold;color:#ffdc86}
+
 .score-panel{text-align:center;padding:12px 17px}
 .score-label{color:#cda36e;font-size:13px}
 .score{font-size:clamp(30px,7vw,42px);font-weight:900;color:#ffdb7b;margin:2px 0}
+.gain-label{font-size:12px;color:#cda36e;margin-top:2px}
+.gain{
+ font-size:21px;font-weight:900;color:#8ff0a2;
+ margin:3px 0 9px;
+ text-shadow:0 0 10px #4bce7255;
+}
+.gain.zero{color:#e6b98c}
 .progress-info{display:flex;justify-content:space-between;font-size:12px;color:#e4c18b;margin-bottom:6px}
 .progress{
  height:11px;background:#180a08;border:1px solid #86552d;
@@ -148,6 +156,11 @@ h1{
  font-size:clamp(35px,9vw,70px);font-weight:1000;
  color:#fff2a4;text-align:center;
  text-shadow:0 0 15px #ffb000,0 0 40px #ff7200;
+ animation:jackpotText .45s ease-in-out infinite alternate;
+}
+@keyframes jackpotText{
+ from{transform:scale(1)}
+ to{transform:scale(1.12)}
 }
 @keyframes flash{50%{background:#ffcf4b66}}
 .shake{animation:shake .4s}
@@ -182,6 +195,8 @@ h1{
 </div>
 
 <div class="panel score-panel">
+ <div class="gain-label">이번 스핀 획득 점수</div>
+ <div class="gain" id="gain">+0점</div>
  <div class="score-label">누적 점수</div>
  <div class="score" id="score">0</div>
  <div class="progress-info">
@@ -321,6 +336,12 @@ function update(){
  }
 }
 
+function setGain(amount){
+ const el=$("gain");
+ el.textContent=(amount>0?"+":"")+fmt(amount)+"점";
+ el.classList.toggle("zero",amount===0);
+}
+
 function log(msg){
  const box=$("log");
  const line=document.createElement("div");
@@ -341,9 +362,10 @@ function randomSymbol(){
 }
 
 async function spin(){
- if(spinning)return;
+ if(spinning||pendingClear)return;
  spinning=true;
  $("spinBtn").disabled=true;
+ setGain(0);
  $("result").textContent="릴이 돌아가는 중...";
  const result=makeResult();
 
@@ -363,8 +385,8 @@ async function spin(){
 
 function getBaseScore(result){
  let gain=100+count("crown")*40;
- if(result.includes("seven"))gain*=has("seven")?2:1;
- if(result.includes("gem"))gain*=has("gem")?3:1;
+ if(result.includes("seven")&&has("seven"))gain*=2;
+ if(result.includes("gem")&&has("gem"))gain*=3;
  gain*=1+count("purse")*0.3;
  return Math.floor(gain);
 }
@@ -374,6 +396,7 @@ function finish(result){
  result.forEach(s=>counts[s]=(counts[s]||0)+1);
 
  if(result.every(s=>s==="joker")){
+  setGain(0);
   score=0;floor=1;joker=5;jackBonus=5;combo=0;items=[];
   $("result").textContent="🃏 JOKER TRIPLE! 모든 진행 상황 초기화!";
   log("조커 트리플! 점수, 층, 아이템이 초기화되었습니다.");
@@ -393,6 +416,7 @@ function finish(result){
   if(has("engine"))gain*=2;
   gain=Math.floor(gain);
   score+=gain;
+  setGain(gain);
   jackBonus=5;
   combo=0;
   $("result").textContent="✨ MEGA JACKPOT! +"+fmt(gain)+"점";
@@ -411,6 +435,7 @@ function finish(result){
   if(has("engine"))gain*=2;
   gain=Math.floor(gain);
   score+=gain;
+  setGain(gain);
   combo++;
   jackBonus=Math.min(100,jackBonus+3);
   $("result").textContent="🔥 PAIR COMBO! +"+fmt(gain)+"점";
@@ -418,6 +443,7 @@ function finish(result){
  }else{
   let gain=getBaseScore(result);
   score+=gain;
+  setGain(gain);
   combo=0;
   joker=Math.min(95,joker+(has("shield")?2:3));
   $("result").textContent="+"+fmt(gain)+"점 획득!";
@@ -462,13 +488,19 @@ function weightedPick(pool){
 }
 
 function showItemChoices(){
- const pool=[...itemData];
+ // 이미 보유한 아이템은 선택지에서 제외
+ let pool=itemData.filter(item=>!has(item.id));
+
+ // 모든 아이템을 보유했다면 전체 아이템에서 다시 추첨
+ if(pool.length===0)pool=[...itemData];
+
  const choices=[];
  while(choices.length<3&&pool.length){
   const chosen=weightedPick(pool);
   choices.push(chosen);
   pool.splice(pool.indexOf(chosen),1);
  }
+
  $("itemOptions").innerHTML="";
  choices.forEach(item=>{
   const btn=document.createElement("button");
@@ -500,6 +532,7 @@ function closeJoker(){
 function init(){
  symbols.forEach((s,i)=>setReel(i,s));
  update();
+ setGain(0);
  log("CLOVER CHAOS 시작!");
  log("1층 목표 점수: 500점");
 }
