@@ -39,27 +39,17 @@ h1{
 /* 점수판 */
 .score-panel{text-align:center;padding:15px 17px}
 .gain-area{
- display:block;
- width:100%;
- padding:10px 8px;
- margin:0 auto 8px;
- background:#1c0b09;
- border:1px solid #79502c;
- border-radius:12px;
+ display:block;width:100%;padding:10px 8px;
+ margin:0 auto 8px;background:#1c0b09;
+ border:1px solid #79502c;border-radius:12px;
 }
 .gain-label{
- display:block;
- color:#f0c77e;
- font-size:13px;
- font-weight:bold;
- margin-bottom:4px;
+ display:block;color:#f0c77e;font-size:13px;
+ font-weight:bold;margin-bottom:4px;
 }
 .gain{
- display:block;
- min-height:29px;
- font-size:25px;
- font-weight:900;
- color:#8ff0a2;
+ display:block;min-height:29px;font-size:25px;
+ font-weight:900;color:#8ff0a2;
  text-shadow:0 0 10px #4bce7255;
 }
 .gain.zero{color:#e6b98c}
@@ -429,44 +419,54 @@ function finish(result){
  }
 
  const triple=Object.entries(counts).find(([s,n])=>s!=="joker"&&n===3);
+
  if(triple){
-  let gain=500+count("crown")*40;
-  gain*=1+count("purse")*0.3;
-  if(triple[0]==="seven"&&has("seven"))gain*=2;
-  if(triple[0]==="gem"&&has("gem"))gain*=3;
-  if(has("engine"))gain*=2;
-  gain=Math.floor(gain);
-  score+=gain;
-  setGain(gain);
+  // 층 클리어에 필요한 부족 점수만 획득
+  const required=target();
+  const actualGain=Math.max(0,required-score);
+
+  score+=actualGain;
+  setGain(actualGain);
+
   jackBonus=5;
   combo=0;
-  $("result").textContent="✨ MEGA JACKPOT! +"+fmt(gain)+"점";
-  log("MEGA JACKPOT! "+fmt(gain)+"점 획득!");
+
+  $("result").textContent="✨ MEGA JACKPOT! +"+fmt(actualGain)+"점";
+  log("MEGA JACKPOT! 층 클리어 점수 "+fmt(actualGain)+"점 획득!");
+
   showJackpot();
   update();
+
   spinning=false;
   $("spinBtn").disabled=false;
+
   clearFloor(true);
   return;
  }
 
  const pair=Object.entries(counts).find(([s,n])=>s!=="joker"&&n===2);
+
  if(pair){
   let gain=getBaseScore(result)*2;
   if(has("engine"))gain*=2;
   gain=Math.floor(gain);
+
   score+=gain;
   setGain(gain);
   combo++;
   jackBonus=Math.min(100,jackBonus+3);
+
   $("result").textContent="🔥 PAIR COMBO! +"+fmt(gain)+"점";
   log("페어 콤보! "+fmt(gain)+"점 획득. 잭팟 보너스 +3%p");
+
  }else{
   let gain=getBaseScore(result);
+
   score+=gain;
   setGain(gain);
   combo=0;
   joker=Math.min(95,joker+(has("shield")?2:3));
+
   $("result").textContent="+"+fmt(gain)+"점 획득!";
   log("일반 스핀: "+fmt(gain)+"점 획득. 조커 확률 증가!");
  }
@@ -474,6 +474,7 @@ function finish(result){
  update();
  spinning=false;
  $("spinBtn").disabled=false;
+
  if(score>=target())clearFloor(false);
 }
 
