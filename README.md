@@ -28,10 +28,7 @@ h1{
  padding:17px;margin-bottom:14px;
  box-shadow:0 8px 24px #0006,inset 0 0 20px #a45a2515;
 }
-.stats{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:9px;
-}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .stat{
  background:#210e0c;border:1px solid #704222;
  border-radius:12px;padding:12px 5px;text-align:center;
@@ -51,6 +48,8 @@ h1{
  background:linear-gradient(90deg,#b66a24,#ffdf78);
  transition:width .3s;
 }
+
+/* 슬롯 외부는 고정하고 내부 심볼만 움직임 */
 .reels{
  display:flex;gap:9px;padding:9px;
  background:#170909;border:2px solid #a87936;
@@ -58,25 +57,38 @@ h1{
 }
 .reel{
  flex:1 1 0;min-width:0;height:175px;
- border:4px solid #d9a94b;border-radius:16px;
- background:linear-gradient(145deg,#fff3c9,#d3a254);
+ border:4px solid #d9a94b;
+ border-radius:16px;
+ background-color:#d3a254;
+ background-image:linear-gradient(145deg,#fff3c9,#d3a254);
+ background-repeat:no-repeat;
  display:flex;align-items:center;justify-content:center;
  overflow:hidden;padding:3px;
  box-shadow:inset 0 0 20px #7c431c,0 0 12px #d9a94b55;
 }
 .symbol{
- width:100%;height:100%;display:flex;
- align-items:center;justify-content:center;overflow:hidden;
+ width:100%;height:100%;
+ display:flex;align-items:center;justify-content:center;
+ overflow:hidden;background:transparent;
+}
+.symbol svg{
+ display:block;width:100%;height:100%;
+ max-width:100%;max-height:100%;
  background:transparent;
 }
-.symbol svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
 .symbol .joker{font-size:clamp(55px,12vw,100px);line-height:1}
-.reel.spinning .symbol{animation:reelMove .12s linear infinite}
-@keyframes reelMove{
- 0%{transform:translateY(-5px)}
- 50%{transform:translateY(5px)}
- 100%{transform:translateY(-5px)}
+
+/* 릴 전체가 아닌 그림에만 애니메이션 적용 */
+.reel.spinning .symbol svg,
+.reel.spinning .symbol .joker{
+ animation:symbolRoll .12s linear infinite;
 }
+@keyframes symbolRoll{
+ 0%{transform:translateY(-9px)}
+ 50%{transform:translateY(9px)}
+ 100%{transform:translateY(-9px)}
+}
+
 .controls{text-align:center;margin-top:16px}
 .spin-btn{
  width:min(100%,300px);padding:16px 25px;
@@ -88,17 +100,12 @@ h1{
 .spin-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #693315}
 .spin-btn:disabled{opacity:.45;cursor:not-allowed}
 .hint{font-size:12px;color:#c69b68;margin-top:12px}
-.result{
- text-align:center;min-height:35px;
- font-weight:bold;font-size:18px;color:#ffdc86;
- padding:10px 0 0;
-}
+.result{text-align:center;min-height:35px;font-weight:bold;font-size:18px;color:#ffdc86;padding:10px 0 0}
 .log-title{color:#f4cb79;font-weight:bold;margin-bottom:10px}
 .log{
- height:125px;overflow-y:auto;
- background:#1c0b09;border:1px solid #60351e;
- border-radius:10px;padding:10px;font-size:12px;
- color:#d9bd92;line-height:1.8;
+ height:125px;overflow-y:auto;background:#1c0b09;
+ border:1px solid #60351e;border-radius:10px;
+ padding:10px;font-size:12px;color:#d9bd92;line-height:1.8;
 }
 .items{display:flex;flex-wrap:wrap;gap:8px}
 .item-chip{
@@ -117,8 +124,7 @@ h1{
 .modal-box{
  width:min(100%,540px);background:linear-gradient(145deg,#51251a,#210d0b);
  border:2px solid #d3a14c;border-radius:20px;
- padding:22px;box-shadow:0 0 45px #000;
- text-align:center;
+ padding:22px;box-shadow:0 0 45px #000;text-align:center;
 }
 .modal-box h2{color:#ffda79;margin:0 0 8px}
 .modal-box p{color:#d9b98b;font-size:13px}
@@ -276,10 +282,7 @@ function render(s){
  if(s==="joker")return `<div class="joker">🃏</div>`;
  return artwork[s]||"";
 }
-
-function setReel(i,s){
- $("r"+i).innerHTML=render(s);
-}
+function setReel(i,s){$("r"+i).innerHTML=render(s)}
 
 let score=0,floor=1,joker=5,jackBonus=5;
 let spinning=false,combo=0,items=[];
@@ -326,7 +329,6 @@ function log(msg){
  line.textContent="› "+msg;
  box.prepend(line);
 }
-
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 
 function makeResult(){
@@ -336,11 +338,8 @@ function makeResult(){
   return symbols[Math.floor(Math.random()*symbols.length)];
  });
 }
-
 function randomSymbol(){
- return Math.random()<0.07
-  ?"joker"
-  :symbols[Math.floor(Math.random()*symbols.length)];
+ return Math.random()<0.07?"joker":symbols[Math.floor(Math.random()*symbols.length)];
 }
 
 async function spin(){
@@ -348,21 +347,21 @@ async function spin(){
  spinning=true;
  $("spinBtn").disabled=true;
  $("result").textContent="릴이 돌아가는 중...";
-
  const result=makeResult();
 
  for(let i=0;i<3;i++){
   const reel=$("r"+i).parentElement;
   reel.classList.add("spinning");
+
   for(let j=0;j<10;j++){
    setReel(i,randomSymbol());
    await wait(55);
   }
+
   setReel(i,result[i]);
   reel.classList.remove("spinning");
   await wait(180);
  }
-
  finish(result);
 }
 
@@ -378,7 +377,6 @@ function finish(result){
  let counts={};
  result.forEach(s=>counts[s]=(counts[s]||0)+1);
 
- // 조커 트리플
  if(result.every(s=>s==="joker")){
   score=0;
   floor=1;
@@ -395,7 +393,6 @@ function finish(result){
   return;
  }
 
- // 일반 심볼 3개 일치: 메가 잭팟
  const triple=Object.entries(counts).find(([s,n])=>s!=="joker"&&n===3);
  if(triple){
   let gain=500+count("crown")*40;
@@ -417,7 +414,6 @@ function finish(result){
   return;
  }
 
- // 페어 콤보
  const pair=Object.entries(counts).find(([s,n])=>s!=="joker"&&n===2);
  if(pair){
   let gain=getBaseScore(result)*2;
@@ -432,7 +428,10 @@ function finish(result){
   let gain=getBaseScore(result);
   score+=gain;
   combo=0;
+
+  // 일반 스핀에서만 조커 확률 증가
   joker=Math.min(95,joker+(has("shield")?2:3));
+
   $("result").textContent="+"+fmt(gain)+"점 획득!";
   log("일반 스핀: "+fmt(gain)+"점 획득. 조커 확률 증가!");
  }
@@ -440,7 +439,6 @@ function finish(result){
  update();
  spinning=false;
  $("spinBtn").disabled=false;
-
  if(score>=target())clearFloor(false);
 }
 
@@ -521,4 +519,3 @@ init();
 </script>
 </body>
 </html>
-
