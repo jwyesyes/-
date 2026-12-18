@@ -228,18 +228,27 @@ function weightedPick(pool){
  for(const x of pool){n-=x.weight;if(n<=0)return x}
  return pool[pool.length-1];
 }
+
+/* 조커 트리플 확률은 별도로 판정 */
 function makeResult(){
  if(Math.random()*100<joker)return ["joker","joker","joker"];
  return Array.from({length:3},()=>Math.random()<.07?"joker":symbols[Math.floor(Math.random()*symbols.length)]);
 }
+
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+
+/* 원본 릴 애니메이션 유지 */
 async function spin(){
  if(busy||pendingClear)return;
- busy=true;$("spinBtn").disabled=true;
+
+ busy=true;
+ $("spinBtn").disabled=true;
  $("message").textContent="릴이 돌아가는 중...";
  $("spinGain").textContent="이번 스핀 +0점";
  $("spinGain").dataset.gain=0;
+
  const result=makeResult();
+
  for(let i=0;i<3;i++){
   for(let k=0;k<10;k++){
    setReel(i,symbols[Math.floor(Math.random()*symbols.length)]);
@@ -248,21 +257,32 @@ async function spin(){
   setReel(i,result[i]);
   await wait(180);
  }
+
  finish(result);
  busy=false;
+
  if(!pendingClear)$("spinBtn").disabled=false;
 }
+
 function scoreMultiplier(){return 1+count("purse")*.3}
 
 function finish(r){
+ /* 조커 트리플 */
  if(r.every(x=>x==="joker")){
-  score=0;floor=1;joker=5;jackBonus=5;combo=0;
-  inventory=[];pendingClear=false;
+  score=0;
+  floor=1;
+  joker=5;
+  jackBonus=5;
+  combo=0;
+  inventory=[];
+  pendingClear=false;
+
   update();
   $("message").textContent="🃏 JOKER TRIPLE! 모든 진행 상황 초기화!";
   $("spinGain").textContent="점수 · 층수 · 아이템 초기화!";
   $("spinGain").dataset.gain=0;
   log("조커 트리플! 모든 진행 상황 초기화!");
+
   $("modalTitle").textContent="🃏 JOKER TRIPLE";
   $("modalText").textContent="모든 진행 상황이 초기화되었습니다.";
   $("choices").innerHTML="";
@@ -273,61 +293,90 @@ function finish(r){
  }
 
  const counts={};
- r.filter(x=>x!=="joker").forEach(x=>counts[x]=(counts[x]||0)+1);
+ r.filter(x=>x!=="joker").forEach(x=>{
+  counts[x]=(counts[x]||0)+1;
+ });
+
  const triple=r.every(x=>x!=="joker"&&x===r[0]);
  const pair=!triple&&Object.values(counts).some(n=>n===2);
+
  let gain=0;
 
+ /* 메가 잭팟 */
  if(triple){
   combo++;
   gain=500;
+
   if(r[0]==="gem"&&has("gem"))gain*=3;
   if(r[0]==="seven"&&has("seven"))gain*=2;
   if(has("engine"))gain*=2;
+
   gain=Math.floor((gain+count("crown")*40)*scoreMultiplier());
   score+=gain;
   jackBonus=5;
+
   $("message").textContent="🎉 MEGA JACKPOT! ×5 BONUS!";
   $("spinGain").textContent="이번 스핀 +"+gain.toLocaleString()+"점";
   $("spinGain").dataset.gain=gain;
+
   log("MEGA JACKPOT! +"+gain.toLocaleString()+"점");
-  pendingClear=true;update();
+
+  pendingClear=true;
+  update();
   showJackpot(gain);
   return;
  }
 
-if(pair){
+ /* 페어 콤보: 조커 확률 변경 없음 */
+ if(pair){
   combo++;
   gain=100;
   jackBonus+=3;
+
   if(has("engine"))gain*=2;
+
   $("message").textContent="✨ PAIR COMBO! ×2";
-}else{
+ }
+
+ /* 일반 스핀: 이 경우에만 조커 확률 증가 */
+ else{
   combo=0;
   gain=20;
   $("message").textContent="일반 스핀";
 
-  // 일반 스핀에서만 조커 확률 증가
-  const increase = has("shield") ? 2 : 3;
-  joker = Math.min(95, joker + increase);
-}
+  const increase=has("shield")?2:3;
+  joker=Math.min(95,joker+increase);
+ }
+
+ /* 아이템 점수 효과 */
  if(r.includes("gem")&&has("gem"))gain*=3;
  if(r.includes("seven")&&has("seven"))gain*=2;
+
  gain=Math.floor((gain+count("crown")*40)*scoreMultiplier());
  score+=gain;
+
  $("spinGain").textContent="이번 스핀 +"+gain.toLocaleString()+"점";
  $("spinGain").dataset.gain=gain;
+
  log(r.map(x=>x==="joker"?"🃏":x).join(" ")+" → +"+gain.toLocaleString()+"점");
+
  update();
- if(score>=target()){pendingClear=true;showClear()}
+
+ if(score>=target()){
+  pendingClear=true;
+  showClear();
+ }
 }
 
 function showJackpot(gain){
  const fx=$("jackpotFX");
+
  $("jackpotScore").textContent="+"+gain.toLocaleString()+" POINTS";
  fx.classList.add("active");
  document.body.classList.add("shaking");
+
  document.querySelectorAll(".reel").forEach(el=>el.classList.add("jackpot-reel"));
+
  for(let i=0;i<65;i++){
   const coin=document.createElement("div");
   coin.className="coin";
@@ -337,6 +386,7 @@ function showJackpot(gain){
   coin.style.animationDelay=Math.random()*.9+"s";
   fx.appendChild(coin);
  }
+
  for(let i=0;i<100;i++){
   const s=document.createElement("div");
   s.className="spark";
@@ -347,11 +397,15 @@ function showJackpot(gain){
   s.style.animationDelay=Math.random()*.8+"s";
   fx.appendChild(s);
  }
+
  setTimeout(()=>{
   document.body.classList.remove("shaking");
+
   document.querySelectorAll(".reel").forEach(el=>el.classList.remove("jackpot-reel"));
+
   fx.classList.remove("active");
   fx.innerHTML='<div class="jack-title">MEGA JACKPOT!</div><div class="jack-sub">✨ INCREDIBLE WIN! ✨</div><div class="jack-score">+'+gain.toLocaleString()+' POINTS</div>';
+
   $("modalTitle").textContent="🏆 MEGA JACKPOT!";
   $("modalText").textContent="축하합니다! 이 층을 무조건 클리어했습니다.";
   $("choices").innerHTML="";
@@ -363,13 +417,17 @@ function showJackpot(gain){
 
 function showClear(){
  const pool=[...catalog],choices=[];
+
  while(choices.length<3&&pool.length){
-  const item=weightedPick(pool);choices.push(item);
+  const item=weightedPick(pool);
+  choices.push(item);
   pool.splice(pool.indexOf(item),1);
  }
+
  $("modalTitle").textContent="🏆 "+floor+"층 클리어!";
  $("modalText").textContent="보상 아이템 3개 중 하나를 선택하세요.";
  $("choices").innerHTML="";
+
  choices.forEach(item=>{
   const b=document.createElement("button");
   b.className="choice";
@@ -377,31 +435,44 @@ function showClear(){
   b.onclick=()=>chooseItem(item);
   $("choices").appendChild(b);
  });
+
  $("continueBtn").style.display="none";
  $("modal").style.display="flex";
 }
+
 function chooseItem(item){
  inventory.push(item);
+
  if(item.id==="jack")jackBonus+=3;
  if(item.id==="charm")jackBonus+=5;
  if(item.id==="seal")joker=0;
+
  log("아이템 획득: "+item.name);
- floor++;combo=0;pendingClear=false;
+
+ floor++;
+ combo=0;
+ pendingClear=false;
+
  $("modal").style.display="none";
  $("message").textContent=floor+"층 도전 시작!";
  $("spinBtn").disabled=false;
+
  update();
 }
+
 function continueGame(){
  if($("modalTitle").textContent.includes("JOKER")){
   $("modal").style.display="none";
   $("spinBtn").disabled=false;
   $("message").textContent="1층부터 다시 시작합니다!";
-  update();return;
+  update();
+  return;
  }
+
  $("modal").style.display="none";
  showClear();
 }
+
 symbols.forEach((s,i)=>setReel(i,s));
 update();
 </script>
