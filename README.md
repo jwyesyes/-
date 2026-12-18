@@ -296,21 +296,21 @@ function finish(r){
   return;
  }
 
- if(pair){
+if(pair){
   combo++;
   gain=100;
   jackBonus+=3;
   if(has("engine"))gain*=2;
   $("message").textContent="✨ PAIR COMBO! ×2";
-  // 조커 확률 증가 코드가 여기에 없음
- }else{
+}else{
   combo=0;
   gain=20;
-  // 일반 스핀에서만 확률 증가
-  joker=Math.min(95,joker+(has("shield")?2:3));
   $("message").textContent="일반 스핀";
- }
 
+  // 일반 스핀에서만 조커 확률 증가
+  const increase = has("shield") ? 2 : 3;
+  joker = Math.min(95, joker + increase);
+}
  if(r.includes("gem")&&has("gem"))gain*=3;
  if(r.includes("seven")&&has("seven"))gain*=2;
  gain=Math.floor((gain+count("crown")*40)*scoreMultiplier());
